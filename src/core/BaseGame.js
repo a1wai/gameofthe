@@ -1,16 +1,20 @@
+import * as THREE from 'three';
+
 /**
- * BaseGame — shared arcade mini-game engine.
+ * BaseGame — shared Three.js-powered arcade mini-game engine.
  *
- * Every game in /src/games extends this class and overrides the lifecycle
- * hooks (`init`, `update`, `render`, `destroy`) plus optionally
- * `onKeyDown` / `onKeyUp` / `onPointerDown` / `onPointerMove` / `onPointerUp`.
+ * Every game in /src/games extends this class. BaseGame owns the
+ * WebGLRenderer + an empty Scene; each subclass builds its own camera,
+ * lights and meshes in `init()` so it can carry its own distinct visual
+ * theme, while lifecycle, input, scoring and the game loop stay uniform
+ * across all games.
  *
- * BaseGame owns:
- *  - the canvas + 2D context
- *  - the fixed-ish requestAnimationFrame game loop (with clamped delta time)
- *  - keyboard / mouse / touch input normalization
- *  - score & lives tracking, with change callbacks the UI (GameModal) hooks into
- *  - pause / resume / destroy plumbing
+ * Lifecycle hooks to override:
+ *  - init()       set up scene/camera/entities (called once, on start/restart)
+ *  - update(dt)   advance simulation (dt in seconds, clamped)
+ *  - render()     draw the frame (default: renderer.render(scene, camera))
+ *  - destroy()    called on modal close, after the loop/input are torn down
+ *  - onResize(w,h) reconfigure the camera frustum for a new canvas size
  */
 export class BaseGame {
   /**
@@ -19,14 +23,14 @@ export class BaseGame {
    * @param {(score:number)=>void} [options.onScoreChange]
    * @param {(lives:number)=>void} [options.onLivesChange]
    * @param {(finalScore:number)=>void} [options.onGameOver]
-   * @param {number} [options.width]  logical width in px (default: canvas element size)
-   * @param {number} [options.height] logical height in px
+   * @param {number} [options.width]
+   * @param {number} [options.height]
+   * @param {number} [options.lives]
    */
   constructor(canvas, options = {}) {
     if (!canvas) throw new Error('BaseGame requires a canvas element');
 
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
     this.options = options;
 
     this.width = options.width || canvas.clientWidth || 640;
@@ -41,7 +45,7 @@ export class BaseGame {
     this.elapsed = 0;
 
     // --- input state ---------------------------------------------------
-    this.keys = new Set();               // currently held key codes
+    this.keys = new Set();
     this.pointer = { x: 0, y: 0, down: false };
 
     // --- internal loop bookkeeping --------------------------------------
@@ -49,30 +53,66 @@ export class BaseGame {
     this._lastTime = 0;
     this._boundLoop = this._loop.bind(this);
 
+    this._initRenderer();
     this._bindInput();
-    this._applyCanvasResolution();
+  }
+
+  // =====================================================================
+  // Three.js scaffolding — subclasses configure `this.camera` in init()
+  // =====================================================================
+
+  _initRenderer() {
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: false });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(this.width, this.height, false);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.scene = new THREE.Scene();
+    // A sane default so a subclass that forgets to set one still renders something.
+    this.camera = new THREE.PerspectiveCamera(50, this.width / this.height, 0.1, 1000);
+    this.camera.position.set(0, 0, 10);
   }
 
   // =====================================================================
   // Lifecycle hooks — override in subclasses
   // =====================================================================
 
-  /** Called once before the loop starts. Set up entities/state here. */
   init() {}
-
-  /** Called every frame with delta time in seconds (clamped). */
   update(_dt) {}
+  render() { this.renderer.render(this.scene, this.camera); }
 
-  /** Called every frame after update(); draw to this.ctx here. */
-  render() {}
+  /** Reconfigure the camera frustum for a new canvas size. Override for custom cameras. */
+  onResize(width, height) {
+    if (this.camera.isPerspectiveCamera) {
+      this.camera.aspect = width / height;
+      this.camera.updateProjectionMatrix();
+    } else if (this.camera.isOrthographicCamera && this._usesOrthoWorld) {
+      this.camera.right = width;
+      this.camera.top = height;
+      this.camera.updateProjectionMatrix();
+    }
+  }
 
-  /** Called when the game is torn down (modal closed). Clean up timers etc. */
+  /**
+   * Convenience for top-down 2D-style games: an orthographic camera whose
+   * visible world exactly spans [0, this.width] x [0, this.height] in
+   * Y-up world units (1 unit ≈ 1 CSS pixel), so gameplay math stays as
+   * simple as plain Canvas2D coordinates while still rendering through
+   * full 3D materials/lighting. Call once from init().
+   */
+  useOrthoWorld(depth = 100) {
+    this._usesOrthoWorld = true;
+    this.camera = new THREE.OrthographicCamera(0, this.width, this.height, 0, -depth, depth);
+    this.camera.position.z = depth / 2;
+    return this.camera;
+  }
+
   destroy() {
     this._unbindInput();
     this._stopLoop();
+    this._disposeScene();
+    this.renderer.dispose();
   }
 
-  // Optional input hooks a subclass can override -----------------------
   onKeyDown(_code) {}
   onKeyUp(_code) {}
   onPointerDown(_pos) {}
@@ -83,7 +123,6 @@ export class BaseGame {
   // Public control surface (used by GameModal)
   // =====================================================================
 
-  /** Boots init() and starts the render loop. */
   start() {
     if (this.isRunning) return;
     this.init();
@@ -106,16 +145,19 @@ export class BaseGame {
     this._rafId = requestAnimationFrame(this._boundLoop);
   }
 
-  /** Resets score/lives/state and calls init() again without re-binding input. */
+  /** Tears down the current scene and calls init() again without re-binding input/renderer. */
   restart() {
     this._stopLoop();
+    this._disposeScene();
+    this.scene = new THREE.Scene();
     this.score = 0;
     this.lives = this.options.lives ?? 3;
     this.isGameOver = false;
     this.isPaused = false;
+    this.elapsed = 0;
     // init() runs after these resets, and subclasses are free to adjust
-    // score/lives further inside it (e.g. a lives-less game zeroing lives
-    // out) — emit afterwards so the HUD reflects whatever init() settled on.
+    // score/lives further inside it — emit afterwards so the HUD reflects
+    // whatever init() settled on.
     this.init();
     this._emitScore();
     this._emitLives();
@@ -124,11 +166,12 @@ export class BaseGame {
     this._rafId = requestAnimationFrame(this._boundLoop);
   }
 
-  /** Resizes the backing canvas resolution to match new CSS dimensions. */
+  /** Resizes the renderer + lets the subclass reconfigure its camera frustum. */
   resize(width, height) {
     this.width = width;
     this.height = height;
-    this._applyCanvasResolution();
+    this.renderer.setSize(width, height, false);
+    this.onResize(width, height);
   }
 
   // =====================================================================
@@ -176,8 +219,12 @@ export class BaseGame {
   _loop(now) {
     if (!this.isRunning || this.isPaused) return;
 
-    // Clamp dt to avoid a "spiral of death" after tab-throttling / long pauses.
-    const dt = Math.min(0.05, (now - this._lastTime) / 1000);
+    // Clamp both ends: the upper bound guards against spiral-of-death after
+    // a stall, the lower bound guards against a tiny negative delta from
+    // rAF timestamp jitter (harmless on its own, but Math.floor(dt * k) on
+    // a value like -1e-6 rounds to -1, not 0 — a real trap for any game
+    // doing time-based integer scoring).
+    const dt = Math.max(0, Math.min(0.05, (now - this._lastTime) / 1000));
     this._lastTime = now;
     this.elapsed += dt;
 
@@ -240,19 +287,28 @@ export class BaseGame {
     window.removeEventListener('pointerup', this._onPointerUp);
   }
 
-  // =====================================================================
-  // Internal: HiDPI-correct canvas backing store
-  // =====================================================================
-
-  _applyCanvasResolution() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.width = Math.round(this.width * dpr);
-    this.canvas.height = Math.round(this.height * dpr);
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  // Convenience: is a key currently held?
   isKeyDown(code) {
     return this.keys.has(code);
+  }
+
+  // =====================================================================
+  // Internal: GPU resource cleanup
+  // =====================================================================
+
+  /** Disposes every geometry/material/texture in the current scene graph to avoid leaking GPU memory between games. */
+  _disposeScene() {
+    if (!this.scene) return;
+    this.scene.traverse((obj) => {
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) {
+        const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+        materials.forEach((mat) => {
+          Object.values(mat).forEach((value) => {
+            if (value && value.isTexture) value.dispose();
+          });
+          mat.dispose();
+        });
+      }
+    });
   }
 }
