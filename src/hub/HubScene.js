@@ -76,8 +76,8 @@ export class HubScene {
 
   _initScene() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x05040d);
-    this.scene.fog = new THREE.FogExp2(0x05040d, 0.028);
+    this.scene.background = new THREE.Color(0x150f0a);
+    this.scene.fog = new THREE.FogExp2(0x150f0a, 0.024);
 
     this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
     this.camera.position.copy(HUB_CAMERA_POS);
@@ -85,55 +85,100 @@ export class HubScene {
   }
 
   _initLights() {
-    this.scene.add(new THREE.AmbientLight(0x3a3a6e, 0.55));
+    // Warm, dim ambience — like a low-lit arcade hall, not a color-washed club.
+    this.scene.add(new THREE.AmbientLight(0x4a3826, 0.6));
+    this.scene.add(new THREE.HemisphereLight(0x6b5236, 0x120c07, 0.35));
 
-    const hemi = new THREE.HemisphereLight(0x4455ff, 0x0a0612, 0.4);
-    this.scene.add(hemi);
+    // Three hanging incandescent pendant lamps, gently swaying overhead —
+    // replaces the old roaming neon color washes with a believable warm
+    // light source (each has a small emissive bulb mesh so the source reads).
+    this.pendantLights = [
+      this._createPendantLamp(-9, 11, 4),
+      this._createPendantLamp(9, 12, -8),
+      this._createPendantLamp(0, 15, -22),
+    ];
+    this.pendantLights.forEach(({ light, bulb }) => {
+      this.scene.add(light);
+      this.scene.add(bulb);
+    });
+  }
 
-    this.pinkLight = new THREE.PointLight(0xff2bd6, 18, 40, 2);
-    this.pinkLight.position.set(-10, 6, 6);
-    this.scene.add(this.pinkLight);
+  _createPendantLamp(x, y, z) {
+    const light = new THREE.PointLight(0xffb35c, 14, 34, 2);
+    light.position.set(x, y, z);
 
-    this.cyanLight = new THREE.PointLight(0x00f6ff, 18, 40, 2);
-    this.cyanLight.position.set(10, 8, -6);
-    this.scene.add(this.cyanLight);
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffdca0, toneMapped: false })
+    );
+    bulb.position.copy(light.position);
 
-    this.purpleLight = new THREE.PointLight(0x9d4bff, 14, 45, 2);
-    this.purpleLight.position.set(0, 14, -20);
-    this.scene.add(this.purpleLight);
+    return { light, bulb, baseX: x, baseZ: z };
   }
 
   _initFloor() {
-    const grid = new THREE.GridHelper(160, 80, 0x00f6ff, 0x1a1440);
-    grid.position.y = -0.4;
-    grid.material.transparent = true;
-    grid.material.opacity = 0.35;
-    this.scene.add(grid);
-
-    const floorMat = new THREE.MeshBasicMaterial({ color: 0x05040d, transparent: true, opacity: 0.9 });
+    const carpetTexture = this._createCarpetTexture();
+    const floorMat = new THREE.MeshStandardMaterial({ map: carpetTexture, roughness: 0.95, metalness: 0 });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.42;
     this.scene.add(floor);
+
+    // thin brass floor trim ringing the cabinet amphitheater
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(BASE_RADIUS - 0.15, BASE_RADIUS, 64),
+      new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.4, metalness: 0.8, side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(0, -0.41, BASE_RADIUS * 0.55);
+    this.scene.add(ring);
+  }
+
+  /** A small tileable maroon/brass diamond-pattern carpet, classic arcade-hall style. */
+  _createCarpetTexture() {
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#3a1f17';
+    ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = '#5c2f22';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(size / 2, 0); ctx.lineTo(size, size / 2);
+    ctx.lineTo(size / 2, size); ctx.lineTo(0, size / 2);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = '#b98a3e';
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(28, 28);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
   }
 
   _initParticles() {
-    const COUNT = 700;
+    // Soft dust motes drifting in the lamp light, instead of neon-cyan smoke.
+    const COUNT = 260;
     const positions = new Float32Array(COUNT * 3);
     for (let i = 0; i < COUNT; i++) {
-      positions[i * 3] = THREE.MathUtils.randFloatSpread(90);
-      positions[i * 3 + 1] = THREE.MathUtils.randFloat(-2, 34);
-      positions[i * 3 + 2] = THREE.MathUtils.randFloatSpread(90);
+      positions[i * 3] = THREE.MathUtils.randFloatSpread(70);
+      positions[i * 3 + 1] = THREE.MathUtils.randFloat(-1, 20);
+      positions[i * 3 + 2] = THREE.MathUtils.randFloatSpread(70);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
     const mat = new THREE.PointsMaterial({
-      size: 0.22,
+      size: 0.09,
       map: Cabinet.glowTexture(),
-      color: 0x8ad9ff,
+      color: 0xe8c896,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.3,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       sizeAttenuation: true,
@@ -169,11 +214,13 @@ export class HubScene {
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
 
+    // Subtle now — only the marquee lights and pendant bulbs should bloom,
+    // not the whole hall (that was the "everything glows neon" look).
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.85,   // strength
-      0.55,   // radius
-      0.18    // threshold
+      0.4,    // strength
+      0.4,    // radius
+      0.65    // threshold
     );
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
@@ -392,11 +439,14 @@ export class HubScene {
 
     this.cabinets.forEach((c) => c.update(dt, elapsed));
 
-    this.particles.rotation.y += dt * 0.015;
+    this.particles.rotation.y += dt * 0.01;
 
-    this.pinkLight.position.x = Math.sin(elapsed * 0.25) * 12;
-    this.cyanLight.position.z = Math.cos(elapsed * 0.2) * 10 - 4;
-    this.purpleLight.position.x = Math.sin(elapsed * 0.15 + 2) * 8;
+    // Pendant lamps sway gently on their cords rather than sweeping color washes.
+    this.pendantLights.forEach(({ light, bulb, baseX, baseZ }, i) => {
+      const sway = Math.sin(elapsed * 0.3 + i * 2.1) * 0.6;
+      light.position.x = baseX + sway;
+      bulb.position.x = light.position.x;
+    });
 
     if (!this.isZoomed) this._updateHover();
     if (this.controls.enabled) this.controls.update();

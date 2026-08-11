@@ -1,24 +1,29 @@
-# Neon Arcade Hub
+# Marquee Arcade
 
-A 3D synthwave arcade hub — built with **Three.js**, **GSAP** and plain
-**HTML5 Canvas** — hosting 50 classic arcade/casual game concepts. 100%
-static: no bundler, no Node server at runtime, deployable straight to
-GitHub Pages.
+A 3D retro wood-paneled arcade hall — built with **Three.js**, **GSAP**
+and WebGL Canvas — hosting 50 classic arcade/casual game concepts, 20 of
+them fully playable. 100% static: no bundler, no Node server at runtime,
+deployable straight to GitHub Pages.
 
-Float through a neon amphitheater of holographic game cabinets, filter
-them by category or search, click one to swoop the camera into its
-screen, and play — all inside a glassmorphism-framed modal with a
-retro CRT overlay, live score, pause menu and controls guide.
+Float through a warm, brass-trimmed amphitheater of floating game
+cabinets lit by swaying pendant lamps, filter them by category or
+search, click one to swoop the camera into its screen, and play — all
+inside a glassmorphism-framed modal with live score, pause menu and a
+controls guide.
+
+Every implemented game carries its **own distinct art direction** rather
+than a single house style — a monochrome LCD handheld, a green phosphor
+vector CRT, an ink-wash brush painting, a steampunk sky, a chalkboard
+classroom, and more. See [Game roster](#game-roster) below.
 
 ## Tech stack
 
-- **Three.js** (r160, loaded as a native ES module via CDN import map) — 3D
-  hub scene, cabinets, lighting, particles, `EffectComposer` bloom.
+- **Three.js** (r160, loaded as a native ES module via CDN import map) — the
+  3D hub scene *and* every mini-game render through it (each game owns its
+  own `WebGLRenderer`/`Scene`/camera via the shared engine).
 - **GSAP** — camera fly-in/fly-out tweens.
-- **Vanilla HTML5 Canvas (ES modules)** — each mini-game is a self-contained
-  class extending a shared `BaseGame` engine.
-- **Vanilla CSS** — dark cyberpunk theme, glassmorphism overlays, CRT scanline
-  effects. No CSS framework/build step required.
+- **Vanilla CSS** — warm glassmorphism overlays. No CSS framework/build
+  step required.
 
 No `npm install`, no bundler, no backend. Open `index.html` through any
 static file server and it runs.
@@ -28,24 +33,22 @@ static file server and it runs.
 ```
 .
 ├── index.html                  # entry point — import map + DOM shell
-├── style.css                   # global glassmorphism / cyberpunk theme
+├── style.css                   # global glassmorphism / warm-arcade theme
 ├── .github/workflows/deploy.yml
 └── src/
     ├── main.js                 # bootstraps HubScene + UI + GameRegistry
     ├── core/
-    │   └── BaseGame.js         # shared game engine: loop, input, score, lifecycle
+    │   └── BaseGame.js         # shared Three.js game engine: loop, input, score, lifecycle
     ├── hub/
     │   ├── HubScene.js         # Three.js scene, camera, lights, raycasting, GSAP zoom
-    │   └── Cabinet.js          # one floating holographic game card
+    │   └── Cabinet.js          # one floating wood-and-brass game cabinet
     ├── ui/
     │   ├── FilterBar.js        # glass search + category pill bar
-    │   ├── GameModal.js        # play modal: canvas, CRT frame, HUD, pause menu
+    │   ├── GameModal.js        # play modal: canvas, HUD, pause menu, controls guide
     │   └── Toast.js            # lightweight toast notifications
     └── games/
         ├── GameRegistry.js         # metadata for all 50 games
-        ├── EndlessSnakeGame.js     # Game 01 — Grid & Maze
-        ├── VectorAsteroidsGame.js  # Game 11 — Space & Shooters
-        └── BrickBreakerGame.js     # Game 21 — Physics & Aiming
+        └── ...Game.js               # 20 implemented games, one file each (see below)
 ```
 
 ## Running locally
@@ -63,22 +66,58 @@ python3 -m http.server 8080
 Then open the printed local URL in a modern browser (Chrome, Firefox,
 Edge, or Safari — anything with WebGL2 + ES module support).
 
+## Game roster
+
+20 of the 50 registry entries are fully implemented, four per category,
+each with its own theme:
+
+| # | Game | Category | Theme |
+|---|------|----------|-------|
+| 1 | Pocket Snake | Grid & Maze | Monochrome LCD handheld |
+| 2 | Torchlit Labyrinth | Grid & Maze | Haunted stone dungeon, roaming spirits |
+| 3 | Sokoban Shift | Grid & Maze | Wooden crate warehouse |
+| 4 | Circuit Cycle | Grid & Maze | Copper-trace circuit board |
+| 11 | Vector Asteroids | Space & Shooters | Green phosphor vector CRT |
+| 12 | Amber Invaders | Space & Shooters | Amber monochrome arcade terminal |
+| 13 | Galactic Defender | Space & Shooters | Deep-space nebula |
+| 14 | Void Runner | Space & Shooters | Real perspective wireframe tunnel |
+| 21 | Crystal Cavern Breaker | Physics & Aiming | Gemstone cave |
+| 22 | Retro Pinball | Physics & Aiming | Wood-and-brass pinball table |
+| 23 | Trajectory Golf | Physics & Aiming | Bright mini-golf course |
+| 24 | Cannon Siege | Physics & Aiming | Dusk medieval castle siege |
+| 31 | Skyline Runner | Platformers | Warm sunset city skyline |
+| 32 | Ninja Dash | Platformers | Ink-wash brush painting |
+| 33 | Gravity Flip Labyrinth | Platformers | Bioluminescent crystal cave |
+| 34 | Jetpack Ascent | Platformers | Steampunk brass-and-copper sky |
+| 41 | Memory Match Arcade | Casual Logic | Vintage playing cards on felt |
+| 42 | Word Grid Search | Casual Logic | Weathered parchment & ink |
+| 43 | Number Merge 2048 | Casual Logic | Pastel paper-craft tiles |
+| 44 | Chalkboard Math Blitz | Casual Logic | Green chalkboard classroom |
+
+The remaining 30 entries are reserved slots — see below to fill one in.
+
 ## Adding a new game
 
 The `GameRegistry` is the single source of truth the hub, filter bar and
-modal all read from — 47 of the 50 entries are already defined with
-title/category/description/controls and are just waiting for a
-`gameClass`.
+modal all read from — the 30 remaining entries already have
+title/category/description/controls defined and are just waiting for a
+`gameClass`. Each game is free to invent its own visual theme; there's no
+single house style to match.
 
 1. Create `src/games/YourGame.js`:
 
    ```js
+   import * as THREE from 'three';
    import { BaseGame } from '../core/BaseGame.js';
 
    export class YourGame extends BaseGame {
-     init() { /* set up entities/state */ }
+     init() {
+       this.useOrthoWorld(); // top-down 2D-style world, Y-up, 1 unit ≈ 1 px
+       // set up this.scene meshes/lights here
+     }
      update(dt) { /* advance simulation */ }
-     render() { /* draw to this.ctx */ }
+     // render() defaults to renderer.render(scene, camera) — override only
+     // if you need an EffectComposer or a second pass.
    }
    ```
 
@@ -88,12 +127,17 @@ title/category/description/controls and are just waiting for a
    ```js
    import { YourGame } from './YourGame.js';
    // ...
-   { id: 12, title: 'Wave Invaders', category: 'space-shooters', gameClass: YourGame, /* ... */ }
+   { id: 15, title: 'Comet Storm', category: 'space-shooters', gameClass: YourGame, /* ... */ }
    ```
 
 That's it — the cabinet automatically becomes clickable, the modal wires
 up score/lives/pause/restart for free, and the "COMING SOON" badge
 disappears.
+
+**Watch out for `this.options`** — `BaseGame`'s constructor stores the
+`{onScoreChange, onLivesChange, onGameOver}` callbacks on `this.options`.
+Don't reuse that property name for your own game state (an early draft of
+one game did exactly this and silently broke its own score/lives HUD).
 
 ## Deployment (GitHub Pages)
 

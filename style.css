@@ -1,28 +1,28 @@
 /* =========================================================================
-   Neon Arcade Hub — global stylesheet
-   Cyberpunk / synthwave theme: dark base, neon glow accents, glassmorphism
-   overlays, CRT scanline + bloom-adjacent effects for the game modal.
+   Marquee Arcade — global stylesheet
+   Retro wood-paneled arcade hall: warm mahogany + brass, incandescent
+   marquee glow, glassmorphism overlays. Each mini-game carries its own
+   distinct theme in-scene; this sheet is just the hub's UI chrome.
    ========================================================================= */
 
 :root {
-  --bg-void: #05040d;
-  --bg-panel: rgba(14, 12, 32, 0.55);
-  --bg-panel-solid: #0e0c20;
+  --bg-void: #150f0a;
+  --bg-panel: rgba(43, 32, 20, 0.55);
+  --bg-panel-solid: #26190f;
 
-  --neon-cyan: #00f6ff;
-  --neon-pink: #ff2bd6;
-  --neon-purple: #9d4bff;
-  --neon-yellow: #ffe14d;
-  --neon-green: #39ff88;
+  --accent-gold: #d9a441;
+  --accent-amber: #ffb35c;
+  --accent-red: #d9503c;
+  --accent-cream: #f3e6c8;
 
-  --text-primary: #eef1ff;
-  --text-dim: #9aa0c7;
+  --text-primary: #f2ead9;
+  --text-dim: #b7a688;
 
-  --border-glass: rgba(255, 255, 255, 0.12);
-  --shadow-glow-cyan: 0 0 18px rgba(0, 246, 255, 0.45);
-  --shadow-glow-pink: 0 0 18px rgba(255, 43, 214, 0.45);
+  --border-glass: rgba(255, 221, 176, 0.14);
+  --shadow-glow-gold: 0 0 18px rgba(217, 164, 65, 0.45);
+  --shadow-glow-red: 0 0 18px rgba(217, 80, 60, 0.45);
 
-  --font-display: "Orbitron", "Segoe UI", sans-serif;
+  --font-display: "Bungee", "Segoe UI", sans-serif;
   --font-body: "Rajdhani", "Segoe UI", sans-serif;
 
   color-scheme: dark;
@@ -89,10 +89,10 @@ html, body {
   font-size: clamp(1.6rem, 5vw, 3rem);
   font-weight: 900;
   letter-spacing: 0.35rem;
-  color: var(--neon-cyan);
-  text-shadow: 0 0 12px var(--neon-cyan), 0 0 32px rgba(0, 246, 255, 0.4);
+  color: var(--accent-gold);
+  text-shadow: 0 0 12px var(--accent-gold), 0 0 32px rgba(217, 164, 65, 0.4);
 }
-.loading-logo span { color: var(--neon-pink); text-shadow: 0 0 12px var(--neon-pink), 0 0 32px rgba(255, 43, 214, 0.4); }
+.loading-logo span { color: var(--accent-red); text-shadow: 0 0 12px var(--accent-red), 0 0 32px rgba(217, 80, 60, 0.4); }
 
 .loading-bar {
   width: min(320px, 70vw);
@@ -104,8 +104,8 @@ html, body {
 .loading-bar-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
-  box-shadow: 0 0 12px var(--neon-cyan);
+  background: linear-gradient(90deg, var(--accent-gold), var(--accent-red));
+  box-shadow: 0 0 12px var(--accent-gold);
   transition: width 0.25s ease;
 }
 .loading-hint {
@@ -180,9 +180,9 @@ html, body {
 .filter-pill:hover { color: var(--text-primary); border-color: rgba(255, 255, 255, 0.3); }
 .filter-pill.is-active {
   color: var(--bg-void);
-  background: var(--neon-cyan);
-  border-color: var(--neon-cyan);
-  box-shadow: var(--shadow-glow-cyan);
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  box-shadow: var(--shadow-glow-gold);
 }
 
 /* -------------------------------------------------------------------------
@@ -204,7 +204,7 @@ html, body {
   letter-spacing: 0.02rem;
 }
 .hud-sep { opacity: 0.4; }
-#hud-count { color: var(--neon-cyan); font-weight: 600; }
+#hud-count { color: var(--accent-gold); font-weight: 600; }
 
 /* -------------------------------------------------------------------------
    Toasts
@@ -239,7 +239,7 @@ html, body {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: radial-gradient(ellipse at center, rgba(20, 10, 40, 0.75) 0%, rgba(2, 1, 8, 0.92) 80%);
+  background: radial-gradient(ellipse at center, rgba(40, 26, 14, 0.75) 0%, rgba(8, 5, 2, 0.92) 80%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -258,8 +258,8 @@ html, body {
   flex-direction: column;
   border-radius: 18px;
   overflow: hidden;
-  border: 1px solid rgba(0, 246, 255, 0.35);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 25px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(0, 246, 255, 0.12);
+  border: 1px solid rgba(217, 164, 65, 0.35);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 25px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(217, 164, 65, 0.12);
   transform: scale(0.94);
   transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -271,7 +271,7 @@ html, body {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1.1rem;
-  background: linear-gradient(180deg, rgba(20, 16, 46, 0.95), rgba(14, 12, 32, 0.9));
+  background: linear-gradient(180deg, rgba(38, 26, 15, 0.95), rgba(26, 19, 10, 0.9));
   border-bottom: 1px solid var(--border-glass);
 }
 .modal-title-group { display: flex; align-items: baseline; gap: 0.7rem; min-width: 0; }
@@ -279,8 +279,8 @@ html, body {
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 700;
-  color: var(--neon-cyan);
-  text-shadow: 0 0 10px rgba(0, 246, 255, 0.5);
+  color: var(--accent-gold);
+  text-shadow: 0 0 10px rgba(217, 164, 65, 0.5);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -297,14 +297,14 @@ html, body {
 .modal-lives {
   font-size: 0.9rem;
   letter-spacing: 0.1rem;
-  color: var(--neon-pink);
-  text-shadow: 0 0 8px rgba(255, 43, 214, 0.5);
+  color: var(--accent-red);
+  text-shadow: 0 0 8px rgba(217, 80, 60, 0.5);
 }
 .modal-score {
   font-family: var(--font-display);
   font-size: 0.95rem;
-  color: var(--neon-yellow);
-  text-shadow: 0 0 8px rgba(255, 225, 77, 0.5);
+  color: var(--accent-amber);
+  text-shadow: 0 0 8px rgba(255, 179, 92, 0.5);
   min-width: 6ch;
   text-align: right;
 }
@@ -322,7 +322,7 @@ html, body {
   transition: all 0.15s ease;
 }
 .modal-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.3); }
-.modal-btn.is-close:hover { background: rgba(255, 43, 214, 0.2); border-color: var(--neon-pink); color: var(--neon-pink); }
+.modal-btn.is-close:hover { background: rgba(217, 80, 60, 0.2); border-color: var(--accent-red); color: var(--accent-red); }
 
 .modal-stage {
   position: relative;
@@ -338,7 +338,6 @@ html, body {
   width: 100%;
   height: 100%;
   display: block;
-  image-rendering: pixelated;
 }
 
 /* CRT scanline + vignette overlay on top of the game canvas */
@@ -374,7 +373,7 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  background: rgba(3, 2, 10, 0.82);
+  background: rgba(10, 7, 4, 0.82);
   backdrop-filter: blur(6px);
   text-align: center;
   padding: 1.5rem;
@@ -384,8 +383,8 @@ html, body {
   font-family: var(--font-display);
   font-size: 1.4rem;
   letter-spacing: 0.1rem;
-  color: var(--neon-pink);
-  text-shadow: 0 0 14px rgba(255, 43, 214, 0.6);
+  color: var(--accent-red);
+  text-shadow: 0 0 14px rgba(217, 80, 60, 0.6);
 }
 .overlay-sub { color: var(--text-dim); font-size: 0.9rem; max-width: 40ch; }
 
@@ -397,19 +396,19 @@ html, body {
   text-transform: uppercase;
   padding: 0.65rem 1.3rem;
   border-radius: 8px;
-  border: 1px solid var(--neon-cyan);
-  color: var(--neon-cyan);
-  background: rgba(0, 246, 255, 0.08);
+  border: 1px solid var(--accent-gold);
+  color: var(--accent-gold);
+  background: rgba(217, 164, 65, 0.08);
   cursor: pointer;
   transition: all 0.15s ease;
 }
-.overlay-btn:hover { background: rgba(0, 246, 255, 0.2); box-shadow: var(--shadow-glow-cyan); }
-.overlay-btn.is-primary { background: var(--neon-cyan); color: var(--bg-void); font-weight: 700; }
-.overlay-btn.is-primary:hover { box-shadow: 0 0 22px rgba(0, 246, 255, 0.7); }
+.overlay-btn:hover { background: rgba(217, 164, 65, 0.2); box-shadow: var(--shadow-glow-gold); }
+.overlay-btn.is-primary { background: var(--accent-gold); color: var(--bg-void); font-weight: 700; }
+.overlay-btn.is-primary:hover { box-shadow: 0 0 22px rgba(217, 164, 65, 0.7); }
 
 .modal-footer {
   padding: 0.6rem 1.1rem;
-  background: rgba(14, 12, 32, 0.9);
+  background: rgba(26, 19, 10, 0.9);
   border-top: 1px solid var(--border-glass);
   display: flex;
   align-items: center;
@@ -448,5 +447,5 @@ html, body {
 }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: rgba(0, 246, 255, 0.3); border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: rgba(217, 164, 65, 0.3); border-radius: 999px; }
 ::-webkit-scrollbar-track { background: transparent; }

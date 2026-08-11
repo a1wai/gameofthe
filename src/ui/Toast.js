@@ -10,7 +10,7 @@ export function showToast(message, tone = 'info') {
   const root = document.getElementById(ROOT_ID);
   if (!root) return;
 
-  const toneColor = { info: '#00f6ff', success: '#39ff88', warn: '#ff2bd6' }[tone] || '#00f6ff';
+  const toneColor = { info: '#d9a441', success: '#8fae5c', warn: '#d9503c' }[tone] || '#d9a441';
 
   const el = document.createElement('div');
   el.className = 'toast glass';

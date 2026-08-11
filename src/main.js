@@ -33,7 +33,7 @@ function showWebglError() {
     hint.textContent = 'WebGL is unavailable in this browser — the 3D arcade hub needs it to run. Try a recent version of Chrome, Firefox, Edge or Safari.';
     hint.style.maxWidth = '46ch';
     hint.style.textAlign = 'center';
-    hint.style.color = '#ff2bd6';
+    hint.style.color = '#d9503c';
   }
 }
 
@@ -94,6 +94,6 @@ async function bootstrap() {
 }
 
 bootstrap().catch((err) => {
-  console.error('[NeonArcade] failed to start:', err);
+  console.error('[MarqueeArcade] failed to start:', err);
   showWebglError();
 });

@@ -61,6 +61,8 @@ export class GameModal {
     this.$stage = this.backdrop.querySelector('.modal-stage');
     this.$overlay = this.backdrop.querySelector('#modal-overlay');
     this.$controls = this.backdrop.querySelector('#modal-controls');
+    this.$crtOverlay = this.backdrop.querySelector('.crt-overlay');
+    this.$crtFlicker = this.backdrop.querySelector('.crt-flicker');
 
     this.$pauseBtn.addEventListener('click', () => this._togglePause());
     this.$closeBtn.addEventListener('click', () => this.close());
@@ -107,6 +109,13 @@ export class GameModal {
     window.addEventListener('keydown', this._onKeyDown);
 
     const GameClass = gameData.gameClass;
+    // Only CRT-tube-themed games (LCD handhelds, vector scopes, phosphor
+    // monitors) want scanlines baked over them — most of the roster now has
+    // its own distinct in-scene art direction that a global CRT tint would clash with.
+    const wantsCrt = !!GameClass.crtEffect;
+    this.$crtOverlay.hidden = !wantsCrt;
+    this.$crtFlicker.hidden = !wantsCrt;
+
     this.game = new GameClass(this.$canvas, {
       onScoreChange: (score) => { this.$score.textContent = String(score); },
       onLivesChange: (lives) => this._updateLives(lives),

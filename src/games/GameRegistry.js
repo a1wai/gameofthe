@@ -18,18 +18,43 @@
  *   3. Set `gameClass: YourGame` on the matching registry entry.
  * That's it — the hub, modal, filters and cabinet visuals all pick it up
  * automatically because they only ever read from this registry.
+ *
+ * Every implemented game carries its own distinct art direction (LCD
+ * handheld, ink wash, steampunk, etc.) — there's no single "house style"
+ * to match, so a new game is free to invent its own palette and mood.
  */
 
 import { EndlessSnakeGame } from './EndlessSnakeGame.js';
+import { PacMazeChaserGame } from './PacMazeChaserGame.js';
+import { SokobanShiftGame } from './SokobanShiftGame.js';
+import { LightCycleGridGame } from './LightCycleGridGame.js';
+
 import { VectorAsteroidsGame } from './VectorAsteroidsGame.js';
+import { WaveInvadersGame } from './WaveInvadersGame.js';
+import { GalacticDefenderGame } from './GalacticDefenderGame.js';
+import { VoidRunnerGame } from './VoidRunnerGame.js';
+
 import { BrickBreakerGame } from './BrickBreakerGame.js';
+import { RetroPinballGame } from './RetroPinballGame.js';
+import { TrajectoryGolfGame } from './TrajectoryGolfGame.js';
+import { CannonSiegeGame } from './CannonSiegeGame.js';
+
+import { SkylineRunnerGame } from './SkylineRunnerGame.js';
+import { NinjaDashGame } from './NinjaDashGame.js';
+import { GravityFlipLabyrinthGame } from './GravityFlipLabyrinthGame.js';
+import { JetpackAscentGame } from './JetpackAscentGame.js';
+
+import { MemoryMatchArcadeGame } from './MemoryMatchArcadeGame.js';
+import { WordGridSearchGame } from './WordGridSearchGame.js';
+import { NumberMerge2048Game } from './NumberMerge2048Game.js';
+import { QuickMathBlitzGame } from './QuickMathBlitzGame.js';
 
 export const CATEGORIES = [
-  { id: 'grid-maze', label: 'Grid & Maze', color: '#00f6ff' },
-  { id: 'space-shooters', label: 'Space & Shooters', color: '#9d4bff' },
-  { id: 'physics-aiming', label: 'Physics & Aiming', color: '#ff2bd6' },
-  { id: 'platformers', label: 'Platformers', color: '#39ff88' },
-  { id: 'casual-logic', label: 'Casual Logic', color: '#ffe14d' },
+  { id: 'grid-maze', label: 'Grid & Maze', color: '#d9a441' },
+  { id: 'space-shooters', label: 'Space & Shooters', color: '#6a8fd9' },
+  { id: 'physics-aiming', label: 'Physics & Aiming', color: '#d9704f' },
+  { id: 'platformers', label: 'Platformers', color: '#7fae5c' },
+  { id: 'casual-logic', label: 'Casual Logic', color: '#a877c2' },
 ];
 
 const categoryColor = (id) => CATEGORIES.find((c) => c.id === id).color;
@@ -39,12 +64,12 @@ export const GAME_REGISTRY = [
   // ---------------------------------------------------------------------
   // Grid & Maze (1-10)
   // ---------------------------------------------------------------------
-  { id: 1, title: 'Neon Snake', category: 'grid-maze', description: 'Endless grid snake with accelerating speed.', controls: 'Arrows / WASD to steer', gameClass: EndlessSnakeGame },
-  { id: 2, title: 'Pac-Maze Chaser', category: 'grid-maze', description: 'Gobble pellets through a neon maze while evading roaming hunters.', controls: 'Arrows / WASD to move', gameClass: null },
-  { id: 3, title: 'Sokoban Shift', category: 'grid-maze', description: 'Push crates onto glowing targets in tight warehouse grids.', controls: 'Arrows to push, R to reset', gameClass: null },
-  { id: 4, title: 'Light Cycle Grid', category: 'grid-maze', description: 'Leave a solid light-trail and trap the rival cycle before it traps you.', controls: 'Arrows / WASD to turn', gameClass: null },
+  { id: 1, title: 'Pocket Snake', category: 'grid-maze', description: 'Endless grid snake reimagined as a monochrome LCD handheld, ghosted pixels and all.', controls: 'Arrows / WASD to steer', gameClass: EndlessSnakeGame },
+  { id: 2, title: 'Torchlit Labyrinth', category: 'grid-maze', description: 'Gobble motes through a haunted stone dungeon while pale spirits hunt you down.', controls: 'Arrows / WASD to move', gameClass: PacMazeChaserGame },
+  { id: 3, title: 'Sokoban Shift', category: 'grid-maze', description: 'Push honey-wood crates onto brass targets in a warm warehouse cellar.', controls: 'Arrows to push, R to reset', gameClass: SokobanShiftGame },
+  { id: 4, title: 'Circuit Cycle', category: 'grid-maze', description: 'Etch a copper trace across a dark PCB and trap the rival silver trace before it traps you.', controls: 'Arrows / WASD to turn', gameClass: LightCycleGridGame },
   { id: 5, title: 'Maze Runner X', category: 'grid-maze', description: 'Race a procedurally generated maze before the timer collapses the walls.', controls: 'Arrows / WASD to move', gameClass: null },
-  { id: 6, title: 'Block Slide Puzzle', category: 'grid-maze', description: 'Classic 15-tile slider, remastered with holographic tiles.', controls: 'Click / tap a tile to slide it', gameClass: null },
+  { id: 6, title: 'Block Slide Puzzle', category: 'grid-maze', description: 'Classic 15-tile slider, remastered with inlaid wooden tiles.', controls: 'Click / tap a tile to slide it', gameClass: null },
   { id: 7, title: 'Pipe Dream Circuit', category: 'grid-maze', description: 'Rotate pipe segments to complete a live circuit before overflow.', controls: 'Click / tap to rotate a pipe', gameClass: null },
   { id: 8, title: 'Warehouse Keeper', category: 'grid-maze', description: 'Multi-level crate-storage logic puzzle with expanding grids.', controls: 'Arrows to push, R to reset', gameClass: null },
   { id: 9, title: 'Minesweeper Protocol', category: 'grid-maze', description: 'Defuse a hex-grid minefield using deductive logic.', controls: 'Click to reveal, right-click to flag', gameClass: null },
@@ -53,10 +78,10 @@ export const GAME_REGISTRY = [
   // ---------------------------------------------------------------------
   // Space & Shooters (11-20)
   // ---------------------------------------------------------------------
-  { id: 11, title: 'Vector Asteroids', category: 'space-shooters', description: 'Thrust, rotate and blast wireframe asteroids into fragments.', controls: 'Arrows/WASD to fly, Space to fire', gameClass: VectorAsteroidsGame },
-  { id: 12, title: 'Wave Invaders', category: 'space-shooters', description: 'Hold the line against descending waves of alien formations.', controls: 'Arrows / A-D to move, Space to fire', gameClass: null },
-  { id: 13, title: 'Galactic Defender', category: 'space-shooters', description: 'Vertical-scroll shooter with escalating enemy patterns and power-ups.', controls: 'Arrows/WASD to move, Space to fire', gameClass: null },
-  { id: 14, title: 'Void Runner', category: 'space-shooters', description: 'Endless lane dodger weaving through an asteroid field at speed.', controls: 'Arrows / A-D to strafe', gameClass: null },
+  { id: 11, title: 'Vector Asteroids', category: 'space-shooters', description: 'A true monochrome green phosphor vector-scope — the original 1979 cabinet look, real bloom and all.', controls: 'Arrows/WASD to fly, Space to fire', gameClass: VectorAsteroidsGame },
+  { id: 12, title: 'Amber Invaders', category: 'space-shooters', description: 'Hold the line against pixel-art invaders on a warm amber CRT terminal.', controls: 'Arrows / A-D to move, Space to fire', gameClass: WaveInvadersGame },
+  { id: 13, title: 'Galactic Defender', category: 'space-shooters', description: 'A deep-space nebula vista, a metallic gunship, and colorful crystalline drones to clear.', controls: 'Arrows/WASD to move, Space to fire', gameClass: GalacticDefenderGame },
+  { id: 14, title: 'Void Runner', category: 'space-shooters', description: 'Dive through a real perspective wireframe tunnel, strafing between five lanes of oncoming hazards.', controls: 'Arrows / A-D to strafe', gameClass: VoidRunnerGame },
   { id: 15, title: 'Comet Storm', category: 'space-shooters', description: 'Survive an intensifying storm of comet debris in open space.', controls: 'Mouse / touch to steer', gameClass: null },
   { id: 16, title: 'Star Fighter Ace', category: 'space-shooters', description: 'Side-scrolling dogfighter against squadrons of drone fighters.', controls: 'Arrows/WASD to fly, Space to fire', gameClass: null },
   { id: 17, title: 'Laser Grid Siege', category: 'space-shooters', description: 'Pattern-based boss battle against a rotating laser fortress.', controls: 'Arrows to dodge, Space to fire', gameClass: null },
@@ -67,10 +92,10 @@ export const GAME_REGISTRY = [
   // ---------------------------------------------------------------------
   // Physics & Aiming (21-30)
   // ---------------------------------------------------------------------
-  { id: 21, title: 'Brick Breaker', category: 'physics-aiming', description: 'Bounce a ball off your paddle to demolish five rows of neon bricks.', controls: 'Mouse or Arrows to move paddle', gameClass: BrickBreakerGame },
-  { id: 22, title: 'Neon Pinball', category: 'physics-aiming', description: 'Full-physics pinball table with flippers, bumpers and multiball.', controls: 'Z / M for flippers, Space to plunge', gameClass: null },
-  { id: 23, title: 'Trajectory Golf', category: 'physics-aiming', description: 'Artillery-style golf across gravity-bent holographic courses.', controls: 'Drag to aim, release to putt', gameClass: null },
-  { id: 24, title: 'Cannon Siege', category: 'physics-aiming', description: 'Dial in angle and power to besiege enemy strongholds.', controls: 'Arrows to aim, Space to fire', gameClass: null },
+  { id: 21, title: 'Crystal Cavern Breaker', category: 'physics-aiming', description: 'Shatter faceted gemstone bricks in a torchlit cave with a glowing orb and a metal paddle.', controls: 'Mouse or Arrows to move paddle', gameClass: BrickBreakerGame },
+  { id: 22, title: 'Retro Pinball', category: 'physics-aiming', description: 'A real wood-and-brass pinball cabinet — flippers, flashing bumpers, and a plunge launch.', controls: 'Z / M for flippers, Space to plunge', gameClass: RetroPinballGame },
+  { id: 23, title: 'Trajectory Golf', category: 'physics-aiming', description: 'A bright mini-golf course under an open sky — charge your power, set your angle, sink the cup.', controls: 'Hold Space to charge, Up/Down to aim, release to putt', gameClass: TrajectoryGolfGame },
+  { id: 24, title: 'Cannon Siege', category: 'physics-aiming', description: 'A warm dusk battlefield — dial in angle and power to topple the stone castle before you run dry.', controls: 'Up/Down to aim, hold Space to charge, release to fire', gameClass: CannonSiegeGame },
   { id: 25, title: 'Gravity Pool', category: 'physics-aiming', description: 'Billiards bent by miniature gravity wells on the table.', controls: 'Drag to aim, release to strike', gameClass: null },
   { id: 26, title: 'Slingshot Smash', category: 'physics-aiming', description: 'Slingshot projectiles to topple precarious structures.', controls: 'Drag to launch', gameClass: null },
   { id: 27, title: 'Bounce Bandit', category: 'physics-aiming', description: 'Guide a bouncing orb through platform gauntlets using momentum.', controls: 'Arrows / A-D to influence bounce', gameClass: null },
@@ -81,13 +106,13 @@ export const GAME_REGISTRY = [
   // ---------------------------------------------------------------------
   // Platformers (31-40)
   // ---------------------------------------------------------------------
-  { id: 31, title: 'Neon Runner', category: 'platformers', description: 'Auto-scrolling endless runner across a synthwave skyline.', controls: 'Space to jump, Down to slide', gameClass: null },
-  { id: 32, title: 'Cyber Ninja Dash', category: 'platformers', description: 'Precision side-scroll platforming with wall-jumps and dashes.', controls: 'Arrows to move, Space to jump, Shift to dash', gameClass: null },
-  { id: 33, title: 'Gravity Flip Labyrinth', category: 'platformers', description: 'Flip gravity mid-air to navigate inverted chambers.', controls: 'Arrows to move, Space to flip gravity', gameClass: null },
-  { id: 34, title: 'Jetpack Ascent', category: 'platformers', description: 'Climb an endless vertical shaft dodging hazards with jetpack bursts.', controls: 'Arrows/A-D to steer, Space to boost', gameClass: null },
-  { id: 35, title: 'Rooftop Parkour', category: 'platformers', description: 'Chain jumps and slides across a neon-lit rooftop skyline.', controls: 'Arrows to move, Space to jump', gameClass: null },
+  { id: 31, title: 'Skyline Runner', category: 'platformers', description: 'An endless rooftop sprint under a warm photographic sunset — jump the gaps before the pace outruns you.', controls: 'Space / Up to jump', gameClass: SkylineRunnerGame },
+  { id: 32, title: 'Ninja Dash', category: 'platformers', description: 'An ink-wash vertical climb — bounce between brush-stroke platforms and dash across the wide gaps.', controls: 'Arrows to steer, Shift/Space to dash', gameClass: NinjaDashGame },
+  { id: 33, title: 'Gravity Flip Labyrinth', category: 'platformers', description: 'A glowing bioluminescent crystal cave — flip which surface gravity pulls you toward to dodge the spikes.', controls: 'Space / click to flip gravity', gameClass: GravityFlipLabyrinthGame },
+  { id: 34, title: 'Jetpack Ascent', category: 'platformers', description: 'A steampunk sky climb through brass-and-copper pipework — hold thrust to fight gravity and weave the gaps.', controls: 'Hold Space/Up to thrust, Arrows to steer', gameClass: JetpackAscentGame },
+  { id: 35, title: 'Rooftop Parkour', category: 'platformers', description: 'Chain jumps and slides across a sunlit rooftop skyline.', controls: 'Arrows to move, Space to jump', gameClass: null },
   { id: 36, title: 'Bounce Pad Bonanza', category: 'platformers', description: 'Chain trampoline pads to reach ever-higher floating platforms.', controls: 'Arrows / A-D to steer mid-air', gameClass: null },
-  { id: 37, title: 'Sky Temple Climb', category: 'platformers', description: 'Vertical climbing platformer through a crumbling holo-temple.', controls: 'Arrows to move, Space to jump', gameClass: null },
+  { id: 37, title: 'Sky Temple Climb', category: 'platformers', description: 'Vertical climbing platformer through a crumbling ancient temple.', controls: 'Arrows to move, Space to jump', gameClass: null },
   { id: 38, title: 'Shadow Leap', category: 'platformers', description: 'Stealth platformer built on precise timing through patrol lights.', controls: 'Arrows to move, Space to jump', gameClass: null },
   { id: 39, title: 'Robo Rampage Run', category: 'platformers', description: 'Run-and-gun platforming against waves of rogue drones.', controls: 'Arrows to move, Space to jump, Ctrl to fire', gameClass: null },
   { id: 40, title: 'Crystal Cave Explorer', category: 'platformers', description: 'Collectible-driven platforming through a bioluminescent cave.', controls: 'Arrows to move, Space to jump', gameClass: null },
@@ -95,13 +120,13 @@ export const GAME_REGISTRY = [
   // ---------------------------------------------------------------------
   // Casual Logic (41-50)
   // ---------------------------------------------------------------------
-  { id: 41, title: 'Memory Match Arcade', category: 'casual-logic', description: 'Flip glowing cards to find matching neon glyph pairs.', controls: 'Click / tap a card', gameClass: null },
-  { id: 42, title: 'Word Grid Search', category: 'casual-logic', description: 'Hunt hidden words across a scrambled letter grid against the clock.', controls: 'Drag across letters to select', gameClass: null },
-  { id: 43, title: 'Number Merge 2048', category: 'casual-logic', description: 'Slide and merge numbered tiles to reach the target value.', controls: 'Arrows / WASD to slide tiles', gameClass: null },
-  { id: 44, title: 'Quick Math Blitz', category: 'casual-logic', description: 'Solve rapid-fire arithmetic problems before time runs out.', controls: 'Keyboard / on-screen keypad', gameClass: null },
-  { id: 45, title: 'Pattern Recall', category: 'casual-logic', description: 'Repeat an ever-growing sequence of glowing pads Simon-style.', controls: 'Click / tap the lit pad', gameClass: null },
-  { id: 46, title: 'Tile Match Trio', category: 'casual-logic', description: 'Swap adjacent tiles to line up three-or-more neon gems.', controls: 'Click / drag to swap tiles', gameClass: null },
-  { id: 47, title: 'Sudoku Neon', category: 'casual-logic', description: 'Classic 9x9 logic grid with a holographic number pad.', controls: 'Click a cell, type 1-9', gameClass: null },
+  { id: 41, title: 'Memory Match Arcade', category: 'casual-logic', description: 'Flip ornate burgundy playing cards on green felt to find every matching pair.', controls: 'Click / tap a card', gameClass: MemoryMatchArcadeGame },
+  { id: 42, title: 'Word Grid Search', category: 'casual-logic', description: 'Hunt hidden words hand-inked across a weathered parchment page.', controls: 'Click the first letter, then the last letter', gameClass: WordGridSearchGame },
+  { id: 43, title: 'Number Merge 2048', category: 'casual-logic', description: 'Slide soft pastel paper tiles to merge numbers up to 2048.', controls: 'Arrows / WASD to slide tiles', gameClass: NumberMerge2048Game },
+  { id: 44, title: 'Chalkboard Math Blitz', category: 'casual-logic', description: 'Solve chalk-scrawled arithmetic on a classroom chalkboard before the clock arc runs out.', controls: 'Click / tap the correct answer', gameClass: QuickMathBlitzGame },
+  { id: 45, title: 'Pattern Recall', category: 'casual-logic', description: 'Repeat an ever-growing sequence of lighting pads Simon-style.', controls: 'Click / tap the lit pad', gameClass: null },
+  { id: 46, title: 'Tile Match Trio', category: 'casual-logic', description: 'Swap adjacent tiles to line up three-or-more matching gems.', controls: 'Click / drag to swap tiles', gameClass: null },
+  { id: 47, title: 'Sudoku Study', category: 'casual-logic', description: 'Classic 9x9 logic grid on a warm wooden number pad.', controls: 'Click a cell, type 1-9', gameClass: null },
   { id: 48, title: 'Reaction Tap Rush', category: 'casual-logic', description: 'Test raw reflexes tapping targets the instant they flare.', controls: 'Click / tap targets as they appear', gameClass: null },
   { id: 49, title: 'Chain Reaction Puzzle', category: 'casual-logic', description: 'Trigger cascading chain reactions to clear the board in one move.', controls: 'Click / tap to place a trigger', gameClass: null },
   { id: 50, title: 'Trivia Terminal', category: 'casual-logic', description: 'Answer rapid-fire trivia across categories to top the leaderboard.', controls: 'Click / tap an answer', gameClass: null },
