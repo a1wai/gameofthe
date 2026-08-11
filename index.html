@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="Neon Arcade Hub — a 3D synthwave arcade hosting 50 classic browser games, built with Three.js." />
+  <title>Neon Arcade Hub // 50 Games</title>
+
+  <!-- Favicon (inline neon glyph, no external asset needed) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a0a1a'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%2300f6ff'%3E%E2%97%86%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
+
+  <!-- Import map: pulls Three.js + GSAP as native ES Modules straight from a CDN.
+       No bundler, no Node build step — works as a 100% static site on GitHub Pages. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+      "gsap": "https://esm.sh/gsap@3.12.5"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- 3D Hub canvas (Three.js renders into this) -->
+  <canvas id="hub-canvas" aria-hidden="true"></canvas>
+
+  <!-- Loading screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-logo">NEON<span>ARCADE</span></div>
+    <div class="loading-bar"><div class="loading-bar-fill" id="loading-bar-fill"></div></div>
+    <div class="loading-hint">calibrating cathode rays…</div>
+  </div>
+
+  <!-- Top glassmorphism filter / search bar -->
+  <header id="filter-bar" class="glass filter-bar" hidden></header>
+
+  <!-- Game count / hint pill -->
+  <div id="hud-hint" class="hud-hint glass" hidden>
+    <span id="hud-count">50 / 50 cabinets</span>
+    <span class="hud-sep">•</span>
+    <span>drag to orbit · click a cabinet to play</span>
+  </div>
+
+  <!-- Game modal root (populated by GameModal.js) -->
+  <div id="modal-root"></div>
+
+  <!-- Toast notifications root -->
+  <div id="toast-root" class="toast-root"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
